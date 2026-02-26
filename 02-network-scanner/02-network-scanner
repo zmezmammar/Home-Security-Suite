@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""
+HOME NETWORK SCANNER (Nmap-style)
+Author: Ammar Zmezm
+Legal: FOR EDUCATIONAL PURPOSES ONLY.
+"""
+
+import os
+import sys
+import socket
+from datetime import datetime
+
+class NetworkScanner:
+    def __init__(self):
+        self.target_ip = "127.0.0.1"
+
+    def show_header(self):
+        """إظهار واجهة البرنامج"""
+        print("-" * 60)
+        print("   🌐 HOME NETWORK SCANNER v1.0")
+        print("-" * 60)
+        print(f"Time started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print("-" * 60)
+
+    def scan_port(self, ip, port):
+        """فحص إذا كان المنفذ مفتوحاً"""
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.5)
+            result = sock.connect_ex((ip, port))
+            if result == 0:
+                return True
+            sock.close()
+        except:
+            return False
+        return False
+
+    def run_scan(self):
+        """بدء عملية الفحص"""
+        self.target_ip = input("[?] Enter IP address to scan (e.g., 192.168.1.1): ")
+        print(f"\n[*] Scanning target: {self.target_ip}")
+        print("[*] Checking common ports (21, 22, 80, 443)...")
+        
+        common_ports = [21, 22, 23, 25, 53, 80, 110, 443, 3389]
+        found_ports = []
+
+        for port in common_ports:
+            if self.scan_port(self.target_ip, port):
+                print(f"[✓] Port {port}: OPEN")
+                found_ports.append(port)
+        
+        if not found_ports:
+            print("[!] No common ports found open.")
+        
+        print("-" * 60)
+        print(f"[*] Scan finished. Found {len(found_ports)} open ports.")
+
+if __name__ == "__main__":
+    scanner = NetworkScanner()
+    scanner.show_header()
+    scanner.run_scan()
+    
